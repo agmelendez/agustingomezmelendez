@@ -272,4 +272,24 @@ document.addEventListener('DOMContentLoaded', function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(refreshCollapsibles, 200);
   });
+
+  // 6. Impresión: todo desplegado y sin filtros aplicados
+  let printRestore = [];
+  window.addEventListener('beforeprint', function () {
+    printRestore = [];
+    document.querySelectorAll('details:not([open])').forEach(function (d) {
+      d.open = true;
+      printRestore.push(function () { d.open = false; });
+    });
+    document.querySelectorAll('.searchable-item').forEach(function (el) {
+      if (el.style.display === 'none') {
+        el.style.display = '';
+        printRestore.push(function () { el.style.display = 'none'; });
+      }
+    });
+  });
+  window.addEventListener('afterprint', function () {
+    printRestore.forEach(function (fn) { fn(); });
+    printRestore = [];
+  });
 });

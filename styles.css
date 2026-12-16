@@ -299,6 +299,11 @@ h1, h2, h3, h4, .display {
 }
 
 @media (max-width: 480px) {
+  .gradient-text {
+    background: none !important;
+    -webkit-text-fill-color: #0f2a43 !important;
+    color: #0f2a43 !important;
+  }
   .profile-avatar { width: 6.5rem; height: 6.5rem; }
   .page-shell { padding: 20px 12px 48px; }
 }
@@ -694,32 +699,6 @@ h1, h2, h3, h4, .display {
 
 
 /* Estilos de impresión */
-@media print {
-  .print-btn,
-  .no-print,
-  .pdf-viewer-container,
-  .search-filter-section,
-  .fixed-nav,
-  #pdfModal {
-    display: none !important;
-  }
-  .glass-card {
-    background: #fff !important;
-    border-color: #e2e8f0 !important;
-    box-shadow: none !important;
-  }
-  body {
-    background: #fff !important;
-    color: #000 !important;
-  }
-  .page-shell {
-    padding: 0 !important;
-  }
-  .page-shell::before,
-  .bg-ornament {
-    display: none !important;
-  }
-}
 /* Certificaciones por año */
 .cert-year > summary { list-style: none; }
 .cert-year > summary::-webkit-details-marker { display: none; }
@@ -777,13 +756,167 @@ body.filters-active .section-body.is-collapsed::after,
 body.filters-active .section-toggle {
   display: none;
 }
+/* ==========================================================================
+   Impresión / Guardar como PDF (tamaño carta)
+   ========================================================================== */
+@page {
+  size: letter portrait;
+  margin: 0.55in 0.6in 0.6in;
+}
+
 @media print {
+  html, body {
+    background: #fff !important;
+    color: #1f2937 !important;
+    font-size: 10.5pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Elementos interactivos que no aplican en papel */
+  .fixed-nav,
+  .print-btn,
+  .no-print,
+  .search-filter-section,
+  .pdf-viewer-container,
+  #pdfModal,
+  iframe,
+  .section-toggle,
+  .view-pdf-modal-btn,
+  .app-btn-secondary,
+  .pdf-action-btn,
+  .page-shell::before,
+  .bg-ornament,
+  .hero-card::after {
+    display: none !important;
+  }
+
+  /* Sin animaciones ni efectos que se rastericen o queden transparentes */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .animate-fade-in {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .glass-card {
+    background: #fff !important;
+    border: 1px solid #d9dee5 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Contenedor a todo el ancho de la hoja */
+  .page-shell {
+    padding: 0 !important;
+  }
+  .page-shell > .max-w-5xl {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Encabezado compacto: foto a la izquierda y datos a la derecha */
+  .hero-card {
+    padding: 18pt 20pt !important;
+    margin-bottom: 12pt !important;
+    break-inside: avoid;
+  }
+  .hero-card > .flex {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 18pt !important;
+  }
+  .hero-card .text-center {
+    text-align: left !important;
+  }
+  .hero-card .justify-center {
+    justify-content: flex-start !important;
+  }
+  .hero-card .mx-auto {
+    margin-left: 0 !important;
+  }
+  .profile-avatar {
+    width: 110px !important;
+    height: 110px !important;
+  }
+
+  /* Una sola columna: contenido principal y luego la barra lateral */
+  .lg\:grid-cols-3 {
+    display: block !important;
+  }
+  .lg\:grid-cols-3 > * + * {
+    margin-top: 12pt;
+  }
+  .space-y-6 > * + * {
+    margin-top: 12pt !important;
+  }
+  .section-card {
+    padding: 14pt 16pt !important;
+    border-radius: 10pt !important;
+  }
+
+  /* Todas las secciones desplegadas */
   .section-body.is-collapsed {
     max-height: none !important;
     overflow: visible !important;
   }
-  .section-body.is-collapsed::after,
-  .section-toggle {
+  .section-body.is-collapsed::after {
     display: none !important;
+  }
+
+  /* Saltos de página sensatos */
+  h1, h2, h3, h4,
+  .section-card > :first-child {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .section-body .space-y-6 > *,
+  .soft-panel,
+  .searchable-item,
+  .doc-compact,
+  .project-app-card,
+  .cert-year > summary,
+  .cert-year li,
+  .highlight-item,
+  article,
+  li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  .cert-year {
+    break-inside: auto;
+  }
+  /* Las listas de una columna en grid se fragmentan mal: se pasan a bloque */
+  .section-body .grid:not([class*="grid-cols-2"]) {
+    display: block !important;
+  }
+  .section-body .grid:not([class*="grid-cols-2"]) > * + * {
+    margin-top: 8pt;
+  }
+  .cert-year > summary span:first-child::before {
+    display: none !important;
+  }
+
+  .app-btn-primary {
+    box-shadow: none !important;
+  }
+
+  footer {
+    break-inside: avoid;
+    margin-top: 16pt !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
   }
 }
