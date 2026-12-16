@@ -720,3 +720,8 @@ h1, h2, h3, h4, .display {
     display: none !important;
   }
 }
+/* Certificaciones por año */
+.cert-year > summary { list-style: none; }
+.cert-year > summary::-webkit-details-marker { display: none; }
+.cert-year > summary span:first-child::before { content: "▸"; display: inline-block; margin-right: .5rem; transition: transform .2s; color: #1f6f8b; }
+.cert-year[open] > summary span:first-child::before { transform: rotate(90deg); }
