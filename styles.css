@@ -725,3 +725,65 @@ h1, h2, h3, h4, .display {
 .cert-year > summary::-webkit-details-marker { display: none; }
 .cert-year > summary span:first-child::before { content: "▸"; display: inline-block; margin-right: .5rem; transition: transform .2s; color: #1f6f8b; }
 .cert-year[open] > summary span:first-child::before { transform: rotate(90deg); }
+
+/* Secciones con vista previa y botón «Ver más» */
+.section-body {
+  position: relative;
+}
+.section-body.is-collapsed {
+  max-height: var(--preview-height, 340px);
+  overflow: hidden;
+}
+.section-body.is-collapsed::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 90px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--card) 85%);
+}
+.section-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 1rem auto 0;
+  padding: 0.5rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border-focus);
+  background: #fff;
+  color: var(--secondary);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.section-toggle:hover,
+.section-toggle:focus-visible {
+  background: var(--secondary);
+  color: #fff;
+}
+.section-toggle[hidden] {
+  display: none;
+}
+body.filters-active .section-body.is-collapsed {
+  max-height: none;
+  overflow: visible;
+}
+body.filters-active .section-body.is-collapsed::after,
+body.filters-active .section-toggle {
+  display: none;
+}
+@media print {
+  .section-body.is-collapsed {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .section-body.is-collapsed::after,
+  .section-toggle {
+    display: none !important;
+  }
+}

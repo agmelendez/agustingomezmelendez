@@ -115,6 +115,9 @@ document.addEventListener('DOMContentLoaded', function () {
     let visibleCount = 0;
     const query = searchQuery.trim().toLowerCase();
 
+    // Con búsqueda o filtro activo se muestran las secciones completas
+    document.body.classList.toggle('filters-active', query !== '' || currentCategory !== 'all');
+
     searchableCards.forEach(function (card) {
       const cardCategory = (card.getAttribute('data-category') || '').toLowerCase();
       const cardInstitution = (card.getAttribute('data-institution') || '').toLowerCase();
@@ -200,4 +203,73 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Inicializar contador al cargar
   applyFilters();
+
+  // 5. Secciones con vista previa y botón «Ver más»
+  const collapsibles = [];
+
+  document.querySelectorAll('section.section-card').forEach(function (section, idx) {
+    const header = section.firstElementChild;
+    if (!header || header === section.lastElementChild) return;
+
+    const body = document.createElement('div');
+    body.className = 'section-body';
+    body.id = (section.id || 'seccion-' + idx) + '-contenido';
+    while (header.nextSibling) body.appendChild(header.nextSibling);
+    section.appendChild(body);
+
+    const isSidebar = !section.closest('.lg\\:col-span-2');
+    const previewHeight = isSidebar ? 220 : 340;
+    body.style.setProperty('--preview-height', previewHeight + 'px');
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'section-toggle';
+    btn.setAttribute('aria-controls', body.id);
+    section.appendChild(btn);
+
+    function setExpanded(expanded) {
+      body.classList.toggle('is-collapsed', !expanded);
+      btn.setAttribute('aria-expanded', String(expanded));
+      btn.innerHTML = expanded
+        ? 'Ver menos <span aria-hidden="true">▴</span>'
+        : 'Ver más <span aria-hidden="true">▾</span>';
+    }
+
+    btn.addEventListener('click', function () {
+      const expand = body.classList.contains('is-collapsed');
+      setExpanded(expand);
+      if (!expand) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Si el teclado lleva el foco a contenido oculto, se despliega la sección
+    body.addEventListener('focusin', function () {
+      if (body.classList.contains('is-collapsed')) setExpanded(true);
+    });
+
+    collapsibles.push({ body: body, btn: btn, previewHeight: previewHeight, setExpanded: setExpanded, init: false });
+  });
+
+  // Solo se colapsan las secciones cuyo contenido supera la vista previa
+  function refreshCollapsibles() {
+    collapsibles.forEach(function (c) {
+      const wasCollapsed = c.body.classList.contains('is-collapsed');
+      c.body.classList.remove('is-collapsed');
+      const needed = c.body.scrollHeight > c.previewHeight + 120;
+      c.btn.hidden = !needed;
+      if (!needed) {
+        c.body.classList.remove('is-collapsed');
+      } else if (!c.init || wasCollapsed) {
+        c.setExpanded(false);
+      }
+      c.init = c.init || needed;
+    });
+  }
+
+  refreshCollapsibles();
+  window.addEventListener('load', refreshCollapsibles);
+  let resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(refreshCollapsibles, 200);
+  });
 });
